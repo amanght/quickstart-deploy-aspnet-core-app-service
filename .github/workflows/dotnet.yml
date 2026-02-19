@@ -1,0 +1,37 @@
+name: .NET Build & Publish
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore src/SimpleApp/SimpleApp.csproj
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release src/SimpleApp/SimpleApp.csproj
+
+      - name: Publish
+        run: dotnet publish --no-build --configuration Release -o ./publish src/SimpleApp/SimpleApp.csproj
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SimpleApp
+          path: ./publish
